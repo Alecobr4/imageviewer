@@ -12,8 +12,9 @@ public class ImagePresenter {
         this.display = display;
         this.display.on((ImageDisplay.Shift) offset -> {
             display.paint(
-                    new Paint(image.bitmap(), offset),
+                    new Paint(image.id(), image.bitmap(), offset),
                     new Paint(
+                            offset < 0 ? image.next().id() : image.previous().id(),
                             offset < 0 ? image.next().bitmap() : image.previous().bitmap(),
                             offset < 0 ? display.width() + offset : offset - display.width())
             );
@@ -21,7 +22,7 @@ public class ImagePresenter {
         this.display.on((ImageDisplay.Released) offset -> {
             if (Math.abs(offset) * 2 > display.width()) image = offset < 0 ? image.next() : image.previous();
             System.out.println(image.id());
-            display.paint(new Paint(image.bitmap(), 0));
+            display.paint(new Paint(image.id(), image.bitmap(), 0));
         });
     }
 
@@ -31,7 +32,7 @@ public class ImagePresenter {
 
     public void show(Image image) {
         this.image = image;
-        this.display.paint(new Paint(image.bitmap(), 0));
+        this.display.paint(new Paint(image.id(), image.bitmap(), 0));
     }
 
     public Image image() {

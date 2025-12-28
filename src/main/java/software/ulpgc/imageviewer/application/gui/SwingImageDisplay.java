@@ -63,6 +63,20 @@ public class SwingImageDisplay extends JPanel implements ImageDisplay {
             int x = (this.getWidth() - canvas.width()) / 2;
             int y = (this.getHeight() - canvas.height()) / 2;
             g.drawImage(bitmap, x+paint.offset(), y, canvas.width(), canvas.height(), null);
+            if (paint.offset() == 0) {
+                g.setFont(new Font("SansSerif", Font.PLAIN, 14));
+                String text = paint.id();
+                FontMetrics metrics = g.getFontMetrics();
+                int textWidth = metrics.stringWidth(text);
+                int textX = 20;
+                int textY = 30;
+
+                g.setColor(new Color(0, 0, 0, 100));
+                g.fillRoundRect(textX - 10, textY - 15, textWidth + 20, 25, 10, 10);
+
+                g.setColor(new Color(255, 255, 255, 220));
+                g.drawString(text, textX, textY);
+            }
         }
     }
 
