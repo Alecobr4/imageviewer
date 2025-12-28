@@ -14,6 +14,7 @@ import static java.awt.FlowLayout.CENTER;
 
 public class Desktop extends JFrame {
     private final Map<String, Command> commands;
+    private final Timer timer;
 
     public static Desktop create(SwingImageDisplay imageDisplay) throws IOException {
         return new Desktop(imageDisplay);
@@ -25,6 +26,7 @@ public class Desktop extends JFrame {
         this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.setSize(800, 600);
         this.setLayout(new BorderLayout());
+        this.timer = new Timer(2000, _ -> commands.get("next").execute());
         this.createToolbar();
         this.setLocationRelativeTo(null);
         this.getContentPane().add(imageDisplay);
@@ -51,9 +53,25 @@ public class Desktop extends JFrame {
         panel.setBackground(Color.DARK_GRAY);
         panel.add(button("rotate_l"));
         panel.add(button("prev"));
+        panel.add(createPlayButton());
         panel.add(button("next"));
         panel.add(button("rotate_r"));
         return panel;
+    }
+
+    private JButton createPlayButton() {
+        JButton button = new JButton("▶");
+        styleButton(button);
+        button.addActionListener(e -> {
+            if(timer.isRunning()) {
+                timer.stop();
+                button.setText("▶");
+            }else{
+                timer.start();
+                button.setText("⏸");
+            }
+        });
+        return button;
     }
 
     private JButton button(String name) {
@@ -65,14 +83,18 @@ public class Desktop extends JFrame {
             default -> name;
         };
         JButton button = new JButton(label);
+        styleButton(button);
+        button.addActionListener(e -> commands.get(name).execute());
+        return button;
+    }
+
+    private void styleButton(JButton button) {
         button.setFont(new Font("SansSerif", Font.BOLD, 20));
         button.setForeground(Color.WHITE);
         button.setBackground(new Color(60, 60, 60));
         button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         button.setFocusPainted(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        button.addActionListener(e -> commands.get(name).execute());
-        return button;
     }
 
     public Desktop put(String name, Command command) {
