@@ -48,13 +48,21 @@ public class Desktop extends JFrame {
 
     private JPanel toolbar() {
         JPanel panel = new JPanel(new FlowLayout(CENTER));
+        panel.setBackground(Color.DARK_GRAY);
         panel.add(button("prev"));
         panel.add(button("next"));
         return panel;
     }
 
     private JButton button(String name) {
-        JButton button = new JButton(name);
+        String label = name.equals("prev") ? "<" : ">";
+        JButton button = new JButton(label);
+        button.setFont(new Font("SansSerif", Font.BOLD, 20));
+        button.setForeground(Color.WHITE);
+        button.setBackground(new Color(60, 60, 60));
+        button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        button.setFocusPainted(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         button.addActionListener(e -> commands.get(name).execute());
         return button;
     }
