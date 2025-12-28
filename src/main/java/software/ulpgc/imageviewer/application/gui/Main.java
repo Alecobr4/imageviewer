@@ -3,6 +3,7 @@ package software.ulpgc.imageviewer.application.gui;
 import software.ulpgc.imageviewer.application.FileImageStore;
 import software.ulpgc.imageviewer.architecture.control.NextCommand;
 import software.ulpgc.imageviewer.architecture.control.PrevCommand;
+import software.ulpgc.imageviewer.architecture.control.RotateCommand;
 import software.ulpgc.imageviewer.architecture.io.ImageProvider;
 import software.ulpgc.imageviewer.architecture.io.ImageStore;
 import software.ulpgc.imageviewer.architecture.presenter.ImagePresenter;
@@ -22,8 +23,10 @@ public class Main {
         ImagePresenter imagePresenter = new ImagePresenter(imageDisplay);
         imagePresenter.show(imageProvider.first(Main::readImage));
         Desktop.create(imageDisplay)
+                .put("rotate_r", new RotateCommand(imagePresenter, 90))
                 .put("next", new NextCommand(imagePresenter))
                 .put("prev", new PrevCommand(imagePresenter))
+                .put("rotate_l", new RotateCommand(imagePresenter, -90))
                 .setVisible(true);
     }
 

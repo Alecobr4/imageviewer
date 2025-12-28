@@ -49,13 +49,21 @@ public class Desktop extends JFrame {
     private JPanel toolbar() {
         JPanel panel = new JPanel(new FlowLayout(CENTER));
         panel.setBackground(Color.DARK_GRAY);
+        panel.add(button("rotate_l"));
         panel.add(button("prev"));
         panel.add(button("next"));
+        panel.add(button("rotate_r"));
         return panel;
     }
 
     private JButton button(String name) {
-        String label = name.equals("prev") ? "<" : ">";
+        String label = switch (name) {
+            case "prev" -> "<";
+            case "next" -> ">";
+            case "rotate_l" -> "⟲";
+            case "rotate_r" -> "⟳";
+            default -> name;
+        };
         JButton button = new JButton(label);
         button.setFont(new Font("SansSerif", Font.BOLD, 20));
         button.setForeground(Color.WHITE);

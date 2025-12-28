@@ -9,6 +9,7 @@ import java.awt.*;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -54,30 +55,55 @@ public class SwingImageDisplay extends JPanel implements ImageDisplay {
 
     @Override
     public void paint(Graphics g) {
-        g.setColor(Color.GRAY);
-        g.fillRect(0,0,this.getWidth(), this.getHeight());
-        for (Paint paint : paints) {
-            BufferedImage bitmap = toBufferedImage(paint.bitmap());
-            Canvas canvas = Canvas.ofSize(this.getWidth(), this.getHeight())
-                    .fit(bitmap.getWidth(), bitmap.getHeight());
-            int x = (this.getWidth() - canvas.width()) / 2;
-            int y = (this.getHeight() - canvas.height()) / 2;
-            g.drawImage(bitmap, x+paint.offset(), y, canvas.width(), canvas.height(), null);
-            if (paint.offset() == 0) {
-                g.setFont(new Font("SansSerif", Font.PLAIN, 14));
-                String text = paint.id();
-                FontMetrics metrics = g.getFontMetrics();
-                int textWidth = metrics.stringWidth(text);
-                int textX = 20;
-                int textY = 30;
-
-                g.setColor(new Color(0, 0, 0, 100));
-                g.fillRoundRect(textX - 10, textY - 15, textWidth + 20, 25, 10, 10);
-
-                g.setColor(new Color(255, 255, 255, 220));
-                g.drawString(text, textX, textY);
-            }
+        Graphics2D g2d = (Graphics2D) g;
+        clearBackground(g2d);
+        for(Paint paint : paints){
+            drawImage(g2d, paint);
+            drawOverlay(g2d, paint);
         }
+    }
+
+    private void clearBackground(Graphics2D g) {
+        g.setColor(Color.GRAY);
+        g.fillRect(0, 0, this.getWidth(), this.getHeight());
+    }
+
+    private void drawImage(Graphics2D g, Paint paint) {
+        BufferedImage bitmap = toBufferedImage(paint.bitmap());
+
+        boolean isVertical = paint.rotation() == 90 || paint.rotation() == 270;
+        int imgWidth = isVertical ? bitmap.getHeight() : bitmap.getWidth();
+        int imgHeight = isVertical ? bitmap.getWidth() : bitmap.getHeight();
+
+        Canvas canvas = Canvas.ofSize(this.getWidth(), this.getHeight())
+                .fit(imgWidth, imgHeight);
+
+        AffineTransform backup = g.getTransform();
+        g.translate(this.getWidth() / 2 + paint.offset(), this.getHeight() / 2);
+        g.rotate(Math.toRadians(paint.rotation()));
+
+        int drawWidth = isVertical ? canvas.height() : canvas.width();
+        int drawHeight = isVertical ? canvas.width() : canvas.height();
+
+        g.drawImage(bitmap, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight, null);
+
+        g.setTransform(backup);
+    }
+
+    private void drawOverlay(Graphics2D g, Paint paint) {
+        if(paint.offset() != 0) return;
+        g.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        String text = paint.id();
+        FontMetrics metrics = g.getFontMetrics();
+
+        int textX = 20;
+        int textY = 30;
+
+        g.setColor(new Color(0,0,0,100));
+        g.fillRoundRect(textX - 10, textY - 15, metrics.stringWidth(text) + 20, 25, 10, 10);
+
+        g.setColor(new Color(255, 255, 255, 220));
+        g.drawString(text, textX, textY);
     }
 
     private class MouseAdapter implements MouseListener, MouseMotionListener {

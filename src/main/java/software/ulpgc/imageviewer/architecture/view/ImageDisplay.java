@@ -17,6 +17,6 @@ public interface ImageDisplay {
         void offset(int value);
     }
 
-    public record Paint(String id, byte[] bitmap, int offset) {}
+    public record Paint(String id, byte[] bitmap, int offset, int rotation) {}
 
 }
