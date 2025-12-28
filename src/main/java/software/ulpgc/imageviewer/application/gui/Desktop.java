@@ -94,7 +94,9 @@ public class Desktop extends JFrame {
         button.setBackground(new Color(60, 60, 60));
         button.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
         button.setFocusPainted(false);
+        button.setFocusable(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
     }
 
     public Desktop put(String name, Command command) {
